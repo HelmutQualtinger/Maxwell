@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maxwell's Equations — A Visual Journey</title>
+
+<!-- Reveal.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/black.min.css" id="theme">
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+<style>
+  /* ── Global ── */
+  :root {
+    --accent: #00bfff;
+    --accent2: #ff6ec7;
+    --accent3: #7cff7c;
+    --gold: #ffd700;
+    --bg-dark: #0a0a1a;
+  }
+
+  .reveal { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 18px; }
+  .reveal .slides { text-align: left; }
+  .reveal h1, .reveal h2, .reveal h3 { text-transform: none; font-weight: 700; }
+  .reveal h1 { font-size: 1.7em; }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); margin-bottom: 6px; }
+  .reveal h3 { font-size: 0.95em; color: var(--accent2); margin-bottom: 4px; }
+  .reveal p { margin: 4px 0; font-size: 0.9em; }
+  .reveal section { overflow-y: auto !important; }
+
+  /* Equation boxes */
+  .eq-box {
+    background: rgba(0, 191, 255, 0.08);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 10px 18px;
+    margin: 6px auto;
+    text-align: center;
+    font-size: 1.05em;
+    max-width: 80%;
+    box-shadow: 0 0 30px rgba(0, 191, 255, 0.15);
+    transition: all 0.5s ease;
+  }
+  .eq-box:hover {
+    box-shadow: 0 0 50px rgba(0, 191, 255, 0.3);
+    transform: scale(1.02);
+  }
+  .eq-box.pink { border-color: var(--accent2); background: rgba(255, 110, 199, 0.08); box-shadow: 0 0 30px rgba(255,110,199,0.15); }
+  .eq-box.green { border-color: var(--accent3); background: rgba(124, 255, 124, 0.08); box-shadow: 0 0 30px rgba(124,255,124,0.15); }
+  .eq-box.gold { border-color: var(--gold); background: rgba(255, 215, 0, 0.08); box-shadow: 0 0 30px rgba(255,215,0,0.15); }
+
+  /* Two-column layout */
+  .cols { display: flex; gap: 16px; align-items: flex-start; }
+  .cols > * { flex: 1; min-width: 0; }
+
+  /* Animated canvases */
+  canvas.anim { border-radius: 12px; background: rgba(0,0,0,0.4); display: block; margin: 0 auto; }
+
+  /* Pill labels */
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.65em;
+    font-weight: 600;
+    margin: 4px 4px 4px 0;
+  }
+  .pill.diff { background: rgba(0,191,255,0.2); color: var(--accent); }
+  .pill.intg { background: rgba(255,110,199,0.2); color: var(--accent2); }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 3px; }
+  .timeline .event { position: relative; margin-bottom: 12px; }
+  .timeline .event::before { content: ''; position: absolute; left: -26px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  /* Overview grid */
+  .eq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .eq-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    transition: all 0.4s;
+  }
+  .eq-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .eq-card h3 { margin: 0 0 4px; font-size: 0.85em; }
+  .eq-card .math { font-size: 0.95em; }
+
+  /* Pulse animation */
+  @keyframes pulse { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
+  .pulse { animation: pulse 2s infinite; }
+
+  /* Glow text */
+  .glow { text-shadow: 0 0 20px var(--accent), 0 0 40px rgba(0,191,255,0.3); }
+
+  /* Quote */
+  blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 6px 16px;
+    font-style: italic;
+    color: #ccc;
+    margin: 10px 0;
+    font-size: 0.85em;
+  }
+
+  /* Slide number */
+  .reveal .slide-number { font-size: 14px; color: var(--accent); }
+
+  /* Progress bar */
+  .reveal .progress span { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+  /* Application cards */
+  .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .app-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
+  }
+  .app-card:hover { border-color: var(--accent); }
+  .app-card .icon { font-size: 1.5em; margin-bottom: 3px; }
+  .app-card h4 { margin: 0 0 2px; font-size: 0.75em; color: var(--accent); }
+  .app-card p { margin: 0; font-size: 0.6em; color: #aaa; }
+
+  /* Subtle list styling */
+  .reveal ul { list-style: none; padding-left: 0; }
+  .reveal ul li { position: relative; padding-left: 16px; margin-bottom: 4px; font-size: 0.9em; }
+  .reveal ul li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+
+  /* Canvas container */
+  .canvas-wrap { position: relative; }
+  .canvas-label {
+    position: absolute; bottom: 8px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65em; color: #888;
+    background: rgba(0,0,0,0.6);
+    padding: 2px 12px; border-radius: 10px;
+  }
+
+  .small { font-size: 0.75em; color: #aaa; }
+
+  /* Summary table */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.7em; margin-top: 6px; }
+  .summary-table th { background: rgba(0,191,255,0.15); color: var(--accent); padding: 6px 8px; text-align: left; }
+  .summary-table td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .summary-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .center { text-align: center; }
+
+  .highlight { color: var(--accent); font-weight: 600; }
+
+  /* Intro subtitle animation */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim-up { animation: fadeSlideUp 1s ease forwards; }
+  .anim-up.d1 { animation-delay: 0.3s; opacity: 0; }
+  .anim-up.d2 { animation-delay: 0.6s; opacity: 0; }
+  .anim-up.d3 { animation-delay: 0.9s; opacity: 0; }
+  .anim-up.d4 { animation-delay: 1.2s; opacity: 0; }
+</style>
+</head>
+
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════ SLIDE 1 — Title ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a1628 0%, #020208 100%)">
+  <div class="center">
+    <canvas id="titleCanvas" class="anim" width="600" height="160"></canvas>
+    <h1 class="glow" style="margin-top:20px;">Maxwell's Equations</h1>
+    <p class="anim-up d1" style="font-size:1em; color:#aaa;">The Four Laws That Unified Physics</p>
+    <p class="anim-up d2 small">Use <kbd>→</kbd> / <kbd>←</kbd> to navigate &nbsp;|&nbsp; <kbd>Space</kbd> for fragments</p>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 2 — Maxwell Bio ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at bottom, #0d1b2a 0%, #020208 100%)">
+  <h2>James Clerk Maxwell</h2>
+  <div class="cols">
+    <div>
+      <p style="font-size:0.72em;">Scottish physicist (1831–1879) who unified electricity, magnetism, and optics into a single coherent theory.</p>
+      <div class="timeline" style="font-size:0.72em;">
+        <div class="event fragment">
+          <strong>1855</strong> — <em>On Faraday's Lines of Force</em>
+        </div>
+        <div class="event fragment">
+          <strong>1861</strong> — <em>On Physical Lines of Force</em><br>
+          Introduces the displacement current
+        </div>
+        <div class="event fragment">
+          <strong>1865</strong> — <em>A Dynamical Theory of the Electromagnetic Field</em><br>
+          Predicts electromagnetic waves travel at speed of light
+        </div>
+        <div class="event fragment">
+          <strong>1873</strong> — <em>A Treatise on Electricity and Magnetism</em><br>
+          Complete formulation published
+        </div>
+      </div>
+    </div>
+    <div class="fragment">
+      <blockquote>"From a long view of the history of mankind, there can be little doubt that the most significant event of the 19th century will be judged as Maxwell's discovery of the laws of electrodynamics."</blockquote>
+      <p class="small" style="text-align:right;">— Richard Feynman</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 3 — Overview of All 4 ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at top, #0d1b2a 0%, #020208 100%)">
+  <h2>The Four Equations at a Glance</h2>
+  <p class="small">Each equation connects electric fields <strong style="color:var(--accent)">E</strong>, magnetic fields <strong style="color:var(--accent2)">B</strong>, charges <strong style="color:var(--gold)">ρ</strong>, and currents <strong style="color:var(--accent3)">J</strong>.</p>
+  <div class="eq-grid">
+    <div class="eq-card fragment">
+      <h3 style="color:var(--accent)">I. Gauss's Law</h3>
+      <div class="math">$$\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}$$</div>
+      <p class="small">Charges create electric fields</p>
+    </div>
+    <div class="eq-card fragment">
+      <h3 style="color:var(--accent2)">II. Gauss's Law (Magnetism)</h3>
+      <div class="math">$$\nabla \cdot \mathbf{B} = 0$$</div>
+      <p class="small">No magnetic monopoles</p>
+    </div>
+    <div class="eq-card fragment">
+      <h3 style="color:var(--accent3)">III. Faraday's Law</h3>
+      <div class="math">$$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$$</div>
+      <p class="small">Changing B creates E</p>
+    </div>
+    <div class="eq-card fragment">
+      <h3 style="color:var(--gold)">IV. Ampère–Maxwell Law</h3>
+      <div class="math">$$\nabla \times \mathbf{B} = \mu_0 \mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}$$</div>
+      <p class="small">Currents & changing E create B</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 4 — Math Prerequisites ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0d1b2a 0%, #020208 100%)">
+  <h2>Mathematical Language</h2>
+  <p class="small">Maxwell's equations use two key operations from vector calculus.</p>
+  <div class="cols">
+    <div class="fragment">
+      <h3 style="color:var(--accent)">Divergence (∇·)</h3>
+      <div class="eq-box" style="font-size:0.85em;">
+        $$\nabla \cdot \mathbf{F} = \frac{\partial F_x}{\partial x} + \frac{\partial F_y}{\partial y} + \frac{\partial F_z}{\partial z}$$
+      </div>
+      <p style="font-size:0.75em;">Measures how much a field <strong>spreads out</strong> from a point — like water flowing out of a source.</p>
+      <ul style="font-size:0.72em;">
+        <li>Positive divergence → source</li>
+        <li>Negative divergence → sink</li>
+        <li>Zero divergence → no net flow</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <h3 style="color:var(--accent2)">Curl (∇×)</h3>
+      <div class="eq-box pink" style="font-size:0.85em;">
+        $$\nabla \times \mathbf{F} = \begin{vmatrix} \hat{x} & \hat{y} & \hat{z} \\ \partial_x & \partial_y & \partial_z \\ F_x & F_y & F_z \end{vmatrix}$$
+      </div>
+      <p style="font-size:0.75em;">Measures how much a field <strong>circulates</strong> around a point — like a whirlpool in a river.</p>
+      <ul style="font-size:0.72em;">
+        <li>Nonzero curl → rotation present</li>
+        <li>Zero curl → irrotational field</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 5 — Gauss's Law (Electricity) ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a1628 0%, #020208 100%)">
+  <h2>I. Gauss's Law for Electricity</h2>
+  <div class="cols">
+    <div>
+      <p class="pill diff">Differential Form</p>
+      <div class="eq-box">
+        $$\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}$$
+      </div>
+      <p class="pill intg">Integral Form</p>
+      <div class="eq-box pink">
+        $$\oint_S \mathbf{E} \cdot d\mathbf{A} = \frac{Q_{\text{enc}}}{\varepsilon_0}$$
+      </div>
+      <div class="fragment" style="font-size:0.75em; margin-top:16px;">
+        <ul>
+          <li><strong class="highlight">E</strong> — Electric field (N/C)</li>
+          <li><strong style="color:var(--gold)">ρ</strong> — Charge density (C/m³)</li>
+          <li><strong>ε₀</strong> — Permittivity of free space</li>
+          <li>Electric field lines <em>originate</em> on positive charges and <em>terminate</em> on negative charges</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="gaussECanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Interactive: electric field lines from a point charge</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 6 — Gauss's Law Deep Dive ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a1628 0%, #020208 100%)">
+  <h2>Gauss's Law — Physical Meaning</h2>
+  <div class="cols">
+    <div>
+      <p style="font-size:0.72em;">Imagine enclosing a charge in a closed surface (a "Gaussian surface"). The total electric flux through the surface depends <strong>only</strong> on the enclosed charge.</p>
+      <div class="fragment">
+        <h3>Key Insights</h3>
+        <ul style="font-size:0.75em;">
+          <li>The shape of the surface doesn't matter — only the enclosed charge</li>
+          <li>A positive charge is a <em>source</em> of field lines; a negative charge is a <em>sink</em></li>
+          <li>If no charge is enclosed, net flux = 0 (field lines entering = field lines leaving)</li>
+        </ul>
+      </div>
+      <div class="fragment">
+        <h3>Coulomb's Law Recovered</h3>
+        <p style="font-size:0.75em;">For a point charge with a spherical Gaussian surface:</p>
+        <div class="eq-box" style="font-size:1em;">
+          $$E(4\pi r^2) = \frac{q}{\varepsilon_0} \;\;\Rightarrow\;\; E = \frac{q}{4\pi\varepsilon_0 r^2}$$
+        </div>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="fluxCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Gaussian surface with flux visualization</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 7 — Gauss's Law (Magnetism) ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0d1020 0%, #020208 100%)">
+  <h2>II. Gauss's Law for Magnetism</h2>
+  <div class="cols">
+    <div>
+      <p class="pill diff">Differential Form</p>
+      <div class="eq-box green">
+        $$\nabla \cdot \mathbf{B} = 0$$
+      </div>
+      <p class="pill intg">Integral Form</p>
+      <div class="eq-box pink">
+        $$\oint_S \mathbf{B} \cdot d\mathbf{A} = 0$$
+      </div>
+      <div class="fragment" style="font-size:0.75em; margin-top: 16px;">
+        <h3>What This Means</h3>
+        <ul>
+          <li>There are <strong>no magnetic monopoles</strong> — no isolated north or south poles</li>
+          <li>Magnetic field lines always form <strong>closed loops</strong></li>
+          <li>Every field line leaving a surface must also re-enter it</li>
+          <li>Cut a magnet in half → you get two smaller magnets, not separate poles</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="magnetCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Magnetic dipole field lines — always closed loops</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 8 — Monopole Discussion ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at bottom, #0d1020 0%, #020208 100%)">
+  <h2>The Mystery of Magnetic Monopoles</h2>
+  <div class="cols">
+    <div>
+      <p style="font-size:0.72em;">The asymmetry between equations I and II is striking:</p>
+      <table class="summary-table fragment" style="font-size:0.75em;">
+        <tr><th>Property</th><th>Electric</th><th>Magnetic</th></tr>
+        <tr><td>Monopole exists?</td><td style="color:var(--accent3)">Yes (charges)</td><td style="color:var(--accent2)">No (as far as we know)</td></tr>
+        <tr><td>Divergence</td><td>$$\nabla\cdot\mathbf{E}=\rho/\varepsilon_0$$</td><td>$$\nabla\cdot\mathbf{B}=0$$</td></tr>
+        <tr><td>Field lines</td><td>Begin/end on charges</td><td>Always closed loops</td></tr>
+      </table>
+      <div class="fragment" style="margin-top:20px;">
+        <h3>Open Question in Physics</h3>
+        <ul style="font-size:0.75em;">
+          <li>Dirac (1931) showed that if even one monopole exists, it would explain why electric charge is quantized</li>
+          <li>Grand Unified Theories predict monopoles</li>
+          <li>None have been experimentally detected — yet</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment center" style="padding-top:40px;">
+      <div class="eq-box gold" style="font-size:1em;">
+        <p style="margin:0 0 10px;font-size:0.72em;color:var(--gold);">If monopoles existed:</p>
+        $$\nabla \cdot \mathbf{B} = \mu_0 \rho_m$$
+      </div>
+      <p class="small" style="margin-top:20px;">This would restore perfect symmetry between electricity and magnetism.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 9 — Faraday's Law ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0b1a0b 0%, #020208 100%)">
+  <h2>III. Faraday's Law of Induction</h2>
+  <div class="cols">
+    <div>
+      <p class="pill diff">Differential Form</p>
+      <div class="eq-box green">
+        $$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$$
+      </div>
+      <p class="pill intg">Integral Form</p>
+      <div class="eq-box pink">
+        $$\oint_C \mathbf{E} \cdot d\mathbf{l} = -\frac{d\Phi_B}{dt}$$
+      </div>
+      <div class="fragment" style="font-size:0.75em; margin-top:14px;">
+        <ul>
+          <li>A <strong>changing magnetic field</strong> induces a circulating electric field</li>
+          <li>The minus sign is <strong>Lenz's law</strong>: the induced E opposes the change in B</li>
+          <li>This is how <strong>generators</strong> and <strong>transformers</strong> work</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="faradayCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Changing B induces circulating E</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 10 — Faraday Deep Dive ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0b1a0b 0%, #020208 100%)">
+  <h2>Faraday's Law — Electromagnetic Induction</h2>
+  <div class="cols">
+    <div>
+      <h3>Three Ways to Change Flux</h3>
+      <ul style="font-size:0.75em;">
+        <li class="fragment"><strong>Change B magnitude</strong> — increase or decrease the field strength</li>
+        <li class="fragment"><strong>Change area</strong> — expand or contract the loop</li>
+        <li class="fragment"><strong>Change angle</strong> — rotate the loop relative to the field</li>
+      </ul>
+      <div class="fragment" style="margin-top:20px;">
+        <h3>Applications</h3>
+        <ul style="font-size:0.75em;">
+          <li><strong>Electric generators</strong> — rotate coil in B field</li>
+          <li><strong>Transformers</strong> — changing current in one coil induces voltage in another</li>
+          <li><strong>Induction cooktops</strong> — oscillating B heats metal pans</li>
+          <li><strong>Wireless charging</strong> — changing flux couples energy between coils</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="generatorCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Generator: rotating loop creates alternating EMF</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 11 — Ampère–Maxwell Law ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #1a1400 0%, #020208 100%)">
+  <h2>IV. The Ampère–Maxwell Law</h2>
+  <div class="cols">
+    <div>
+      <p class="pill diff">Differential Form</p>
+      <div class="eq-box gold">
+        $$\nabla \times \mathbf{B} = \mu_0 \mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}$$
+      </div>
+      <p class="pill intg">Integral Form</p>
+      <div class="eq-box pink">
+        $$\oint_C \mathbf{B}\cdot d\mathbf{l} = \mu_0 I_{\text{enc}} + \mu_0\varepsilon_0 \frac{d\Phi_E}{dt}$$
+      </div>
+      <div class="fragment" style="font-size:0.75em; margin-top:14px;">
+        <ul>
+          <li><strong>μ₀J</strong> — Original Ampère's law: currents create magnetic fields</li>
+          <li><strong>μ₀ε₀ ∂E/∂t</strong> — Maxwell's correction: changing electric fields <em>also</em> create magnetic fields</li>
+          <li>This "displacement current" term was Maxwell's key insight</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="ampereCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Current & changing E both produce B</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 12 — Displacement Current ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #1a1400 0%, #020208 100%)">
+  <h2>Maxwell's Key Insight: Displacement Current</h2>
+  <div class="cols">
+    <div>
+      <p style="font-size:0.72em;">Consider a charging capacitor. Current flows in the wire — but stops at the plates. Without Maxwell's correction, Ampère's law gives contradictory results depending on which surface you choose.</p>
+      <div class="fragment">
+        <h3>The Problem</h3>
+        <ul style="font-size:0.75em;">
+          <li>Surface through wire: $$\oint \mathbf{B}\cdot d\mathbf{l} = \mu_0 I$$ ✓</li>
+          <li>Surface between plates: $$\oint \mathbf{B}\cdot d\mathbf{l} = 0$$ ✗</li>
+        </ul>
+      </div>
+      <div class="fragment">
+        <h3>The Fix</h3>
+        <p style="font-size:0.75em;">Between the plates, the electric field is changing. Maxwell added the <strong style="color:var(--gold)">displacement current</strong> term:</p>
+        <div class="eq-box gold" style="font-size:1em;">
+          $$J_d = \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}$$
+        </div>
+        <p style="font-size:0.75em;">This "virtual current" produces the same B field as a real current — continuity is restored.</p>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="capacitorCanvas" class="anim" width="260" height="220"></canvas>
+        <div class="canvas-label">Capacitor: displacement current bridges the gap</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 13 — EM Waves Derivation ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a0a20 0%, #020208 100%)">
+  <h2>Electromagnetic Waves</h2>
+  <p style="font-size:0.72em;">Maxwell's crowning achievement: combining the equations predicts self-propagating waves.</p>
+  <div class="cols">
+    <div>
+      <div class="fragment">
+        <h3>Derivation Sketch</h3>
+        <p style="font-size:0.72em;">In free space (ρ = 0, J = 0), take the curl of Faraday's law:</p>
+        <div class="eq-box" style="font-size:0.85em; padding:18px;">
+          $$\nabla \times (\nabla \times \mathbf{E}) = -\frac{\partial}{\partial t}(\nabla \times \mathbf{B})$$
+        </div>
+      </div>
+      <div class="fragment">
+        <p style="font-size:0.72em;">Substitute Ampère–Maxwell (J=0) on the right:</p>
+        <div class="eq-box green" style="font-size:0.85em; padding:18px;">
+          $$\nabla^2 \mathbf{E} = \mu_0 \varepsilon_0 \frac{\partial^2 \mathbf{E}}{\partial t^2}$$
+        </div>
+        <p style="font-size:0.72em;">This is the <strong>wave equation</strong>! The wave speed is:</p>
+      </div>
+      <div class="fragment">
+        <div class="eq-box gold" style="font-size:1em; padding:20px;">
+          $$c = \frac{1}{\sqrt{\mu_0 \varepsilon_0}} \approx 3 \times 10^8 \;\text{m/s}$$
+        </div>
+        <p class="small center">The speed of light — from purely electromagnetic constants!</p>
+      </div>
+    </div>
+    <div class="fragment">
+      <div class="canvas-wrap">
+        <canvas id="waveCanvas" class="anim" width="280" height="240"></canvas>
+        <div class="canvas-label">E and B oscillating perpendicular — an EM wave</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 14 — EM Spectrum ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a0a20 0%, #020208 100%)">
+  <h2>The Electromagnetic Spectrum</h2>
+  <p style="font-size:0.72em;">All electromagnetic waves obey Maxwell's equations — they differ only in <strong class="highlight">wavelength</strong> and <strong style="color:var(--accent2)">frequency</strong>.</p>
+  <div class="fragment">
+    <div class="eq-box" style="font-size:0.85em;">$$c = \lambda f$$</div>
+  </div>
+  <div class="fragment">
+    <canvas id="spectrumCanvas" class="anim" width="800" height="150" style="margin-top:8px;"></canvas>
+  </div>
+  <div class="cols fragment" style="font-size:0.72em; margin-top:16px;">
+    <div>
+      <ul>
+        <li><strong style="color:#ff4444">Radio waves</strong> — communication, broadcasting</li>
+        <li><strong style="color:#ff8844">Microwaves</strong> — cooking, radar, WiFi</li>
+        <li><strong style="color:#ffcc00">Infrared</strong> — thermal imaging, remote controls</li>
+        <li><strong style="color:#44ff44">Visible light</strong> — human vision (400–700 nm)</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong style="color:#4488ff">Ultraviolet</strong> — sterilization, fluorescence</li>
+        <li><strong style="color:#8844ff">X-rays</strong> — medical imaging</li>
+        <li><strong style="color:#cc44ff">Gamma rays</strong> — nuclear processes, astronomy</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 15 — Applications ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0d1b2a 0%, #020208 100%)">
+  <h2>Applications & Modern Impact</h2>
+  <p class="small">Nearly every modern technology traces back to Maxwell's equations.</p>
+  <div class="app-grid">
+    <div class="app-card fragment">
+      <div class="icon">📡</div>
+      <h4>Telecommunications</h4>
+      <p>Radio, TV, cell phones, satellite — all EM wave propagation</p>
+    </div>
+    <div class="app-card fragment">
+      <div class="icon">⚡</div>
+      <h4>Power Generation</h4>
+      <p>Generators, transformers, the entire electric grid (Faraday's law)</p>
+    </div>
+    <div class="app-card fragment">
+      <div class="icon">💻</div>
+      <h4>Computing</h4>
+      <p>Signal propagation in circuits, chip design, electromagnetic shielding</p>
+    </div>
+    <div class="app-card fragment">
+      <div class="icon">🏥</div>
+      <h4>Medical Imaging</h4>
+      <p>MRI (magnetic resonance), X-ray, CT scans</p>
+    </div>
+    <div class="app-card fragment">
+      <div class="icon">🔬</div>
+      <h4>Optics & Photonics</h4>
+      <p>Lasers, fiber optics, microscopy, cameras</p>
+    </div>
+    <div class="app-card fragment">
+      <div class="icon">🛰️</div>
+      <h4>Space & GPS</h4>
+      <p>EM wave timing, antenna design, deep-space communication</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 16 — Summary ═══════════════ -->
+<section data-background-gradient="radial-gradient(ellipse at center, #0a1628 0%, #020208 100%)">
+  <h2>Summary</h2>
+  <table class="summary-table">
+    <tr>
+      <th>Equation</th>
+      <th>Differential Form</th>
+      <th>Physical Meaning</th>
+    </tr>
+    <tr class="fragment">
+      <td style="color:var(--accent); font-weight:600;">Gauss (E)</td>
+      <td>$$\nabla \cdot \mathbf{E} = \rho/\varepsilon_0$$</td>
+      <td>Charges are sources of E fields</td>
+    </tr>
+    <tr class="fragment">
+      <td style="color:var(--accent2); font-weight:600;">Gauss (B)</td>
+      <td>$$\nabla \cdot \mathbf{B} = 0$$</td>
+      <td>No magnetic monopoles; B lines are closed</td>
+    </tr>
+    <tr class="fragment">
+      <td style="color:var(--accent3); font-weight:600;">Faraday</td>
+      <td>$$\nabla \times \mathbf{E} = -\partial\mathbf{B}/\partial t$$</td>
+      <td>Changing B induces circulating E</td>
+    </tr>
+    <tr class="fragment">
+      <td style="color:var(--gold); font-weight:600;">Ampère–Maxwell</td>
+      <td>$$\nabla \times \mathbf{B} = \mu_0\mathbf{J} + \mu_0\varepsilon_0\,\partial\mathbf{E}/\partial t$$</td>
+      <td>Currents & changing E create B</td>
+    </tr>
+  </table>
+  <div class="fragment center" style="margin-top:30px;">
+    <div class="eq-box gold" style="max-width:50%; font-size:1.3em;">
+      $$c = \frac{1}{\sqrt{\mu_0 \varepsilon_0}}$$
+    </div>
+    <p style="color:var(--gold); font-size:0.85em; margin-top:14px;">Light is an electromagnetic wave.</p>
+    <p class="small" style="margin-top:4px;">Four equations. Two fields. One unified theory of electromagnetism.</p>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script>
+// ── Initialize Reveal.js ──
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  transition: 'slide',
+  transitionSpeed: 'default',
+  backgroundTransition: 'fade',
+  center: false,
+  margin: 0.03,
+  width: 1000,
+  height: 700,
+  minScale: 0.1,
+  maxScale: 1.2,
+  scrollActivationWidth: null,
+});
+
+// ── Render KaTeX ──
+function renderMath() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false },
+    ],
+    throwOnError: false,
+  });
+}
+renderMath();
+
+// ═══════════════ CANVAS ANIMATIONS ═══════════════
+
+// Utility
+function getCtx(id) {
+  const c = document.getElementById(id);
+  return c ? c.getContext('2d') : null;
+}
+
+// ── Title canvas: flowing wave ──
+(function() {
+  const ctx = getCtx('titleCanvas');
+  if (!ctx) return;
+  const W = 600, H = 160;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // E wave
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const y = H/2 + 50 * Math.sin(x * 0.02 - t * 2);
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(0,191,255,0.6)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // B wave
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const y = H/2 + 50 * Math.sin(x * 0.02 - t * 2 + Math.PI/2);
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(255,110,199,0.6)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // labels
+    ctx.font = '16px system-ui';
+    ctx.fillStyle = 'rgba(0,191,255,0.8)';
+    ctx.fillText('E', W - 30, H/2 + 50 * Math.sin(W * 0.02 - t * 2) - 10);
+    ctx.fillStyle = 'rgba(255,110,199,0.8)';
+    ctx.fillText('B', W - 30, H/2 + 50 * Math.sin(W * 0.02 - t * 2 + Math.PI/2) - 10);
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Gauss E: radial field lines from point charge ──
+(function() {
+  const ctx = getCtx('gaussECanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2;
+  let t = 0;
+  const numLines = 16;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Charge
+    const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 20);
+    grad.addColorStop(0, 'rgba(255,100,100,1)');
+    grad.addColorStop(1, 'rgba(255,100,100,0)');
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fillStyle = grad; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fillStyle = '#ff6666'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('+', cx-5, cy+5);
+
+    // Field lines with animated arrows
+    for (let i = 0; i < numLines; i++) {
+      const angle = (Math.PI * 2 * i) / numLines;
+      const len = 95;
+      const x1 = cx + 18 * Math.cos(angle);
+      const y1 = cy + 18 * Math.sin(angle);
+      const x2 = cx + len * Math.cos(angle);
+      const y2 = cy + len * Math.sin(angle);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.strokeStyle = 'rgba(0,191,255,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Animated dot along line
+      const progress = ((t * 0.5 + i * 0.15) % 1);
+      const dx = cx + (18 + (len - 18) * progress) * Math.cos(angle);
+      const dy = cy + (18 + (len - 18) * progress) * Math.sin(angle);
+      ctx.beginPath(); ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,191,255,${1 - progress})`;
+      ctx.fill();
+
+      // Arrowhead
+      const aLen = 8;
+      const ax = x2 - aLen * Math.cos(angle - 0.3);
+      const ay = y2 - aLen * Math.sin(angle - 0.3);
+      const bx = x2 - aLen * Math.cos(angle + 0.3);
+      const by = y2 - aLen * Math.sin(angle + 0.3);
+      ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(ax,ay); ctx.moveTo(x2,y2); ctx.lineTo(bx,by);
+      ctx.strokeStyle = 'rgba(0,191,255,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    t += 0.012;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Flux canvas: Gaussian surface ──
+(function() {
+  const ctx = getCtx('fluxCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Gaussian surface (pulsing circle)
+    const radius = 75 + 4 * Math.sin(t * 2);
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,215,0,0.4)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,215,0,0.03)'; ctx.fill();
+
+    // Label
+    ctx.font = '13px system-ui';
+    ctx.fillStyle = 'rgba(255,215,0,0.7)';
+    ctx.fillText('Gaussian Surface', cx - 55, cy - radius - 10);
+
+    // Charge
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI*2);
+    ctx.fillStyle = '#ff6666'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('+', cx-5, cy+5);
+
+    // Flux arrows crossing surface
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i) / n;
+      // Arrow at surface
+      const sx = cx + radius * Math.cos(angle);
+      const sy = cy + radius * Math.sin(angle);
+      const ex = cx + (radius + 30) * Math.cos(angle);
+      const ey = cy + (radius + 30) * Math.sin(angle);
+      const ix = cx + (radius - 30) * Math.cos(angle);
+      const iy = cy + (radius - 30) * Math.sin(angle);
+
+      ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ex, ey);
+      ctx.strokeStyle = 'rgba(0,191,255,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Arrowhead
+      const aLen = 7;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - aLen * Math.cos(angle - 0.4), ey - aLen * Math.sin(angle - 0.4));
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - aLen * Math.cos(angle + 0.4), ey - aLen * Math.sin(angle + 0.4));
+      ctx.strokeStyle = 'rgba(0,191,255,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Animated crossing dot
+      const p = ((t * 0.4 + i * 0.12) % 1);
+      const px = ix + (ex - ix) * p;
+      const py = iy + (ey - iy) * p;
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,191,255,${0.8})`; ctx.fill();
+    }
+
+    // Equation
+    ctx.font = '15px system-ui';
+    ctx.fillStyle = '#aaa';
+    ctx.fillText('Φ_E = Q_enc / ε₀', cx - 55, H - 20);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Magnetic dipole field lines ──
+(function() {
+  const ctx = getCtx('magnetCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220;
+  let t = 0;
+  function dipoleField(x, y, m) {
+    const r2 = x*x + y*y;
+    const r = Math.sqrt(r2);
+    if (r < 15) return [0, 0];
+    const r5 = r2 * r2 * r;
+    const dot = m * y;
+    const Bx = (3 * x * dot) / r5;
+    const By = (3 * y * dot - r2 * m) / r5;
+    return [Bx, By];
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W/2, cy = H/2;
+    const m = 800000;
+
+    // Draw magnet
+    ctx.fillStyle = '#ff4444'; ctx.fillRect(cx - 30, cy - 10, 30, 20);
+    ctx.fillStyle = '#4488ff'; ctx.fillRect(cx, cy - 10, 30, 20);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui';
+    ctx.fillText('N', cx - 22, cy + 5); ctx.fillText('S', cx + 8, cy + 5);
+
+    // Field lines via RK4-ish integration
+    const starts = [];
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8;
+      starts.push([cx - 15 + 20 * Math.cos(angle), cy + 20 * Math.sin(angle)]);
+    }
+
+    starts.forEach((start, si) => {
+      ctx.beginPath();
+      let [px, py] = start;
+      ctx.moveTo(px, py);
+      for (let step = 0; step < 200; step++) {
+        const [bx, by] = dipoleField(px - cx, py - cy, m);
+        const bm = Math.sqrt(bx*bx + by*by);
+        if (bm < 0.001) break;
+        const ds = 3;
+        px += (bx / bm) * ds;
+        py += (by / bm) * ds;
+        if (px < 5 || px > W-5 || py < 5 || py > H-5) break;
+        ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = `rgba(124,255,124,${0.3 + 0.1 * Math.sin(t + si)})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Animated particles along field lines
+    for (let i = 0; i < 6; i++) {
+      const angle = (Math.PI * 2 * i) / 6 + t * 0.3;
+      let [px, py] = [cx - 15 + 20 * Math.cos(angle), cy + 20 * Math.sin(angle)];
+      const steps = Math.floor(((t * 15 + i * 30) % 200));
+      for (let step = 0; step < steps; step++) {
+        const [bx, by] = dipoleField(px - cx, py - cy, m);
+        const bm = Math.sqrt(bx*bx + by*by);
+        if (bm < 0.001) break;
+        px += (bx / bm) * 3;
+        py += (by / bm) * 3;
+        if (px < 5 || px > W-5 || py < 5 || py > H-5) break;
+      }
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(124,255,124,0.8)'; ctx.fill();
+    }
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Faraday: changing B induces E ──
+(function() {
+  const ctx = getCtx('faradayCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // B field (into page, varying)
+    const bStrength = 0.5 + 0.5 * Math.sin(t * 1.5);
+    const bColor = `rgba(255,110,199,${0.3 + 0.5 * bStrength})`;
+
+    // B field crosses
+    for (let gx = 40; gx < W; gx += 40) {
+      for (let gy = 40; gy < H; gy += 40) {
+        const d = Math.sqrt((gx-cx)**2 + (gy-cy)**2);
+        if (d > 130) continue;
+        const s = 5 * bStrength;
+        ctx.beginPath();
+        ctx.moveTo(gx - s, gy - s); ctx.lineTo(gx + s, gy + s);
+        ctx.moveTo(gx + s, gy - s); ctx.lineTo(gx - s, gy + s);
+        ctx.strokeStyle = bColor; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+
+    // Label
+    ctx.font = '14px system-ui';
+    ctx.fillStyle = bColor;
+    ctx.fillText('B (into page)', cx - 40, 25);
+
+    // Induced E field (circulating)
+    const eStrength = Math.abs(Math.cos(t * 1.5));
+    const radius = 80;
+    const numArrows = 12;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(0,191,255,${0.3 + 0.5 * eStrength})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Circulating arrows
+    const dir = Math.cos(t * 1.5) > 0 ? 1 : -1;
+    for (let i = 0; i < numArrows; i++) {
+      const angle = (Math.PI * 2 * i) / numArrows + t * 0.5 * dir;
+      const ax = cx + radius * Math.cos(angle);
+      const ay = cy + radius * Math.sin(angle);
+      // tangent direction
+      const tx = -Math.sin(angle) * dir;
+      const ty = Math.cos(angle) * dir;
+      const aLen = 8;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - aLen * (tx * 0.7 + Math.cos(angle) * 0.4),
+                 ay - aLen * (ty * 0.7 + Math.sin(angle) * 0.4));
+      ctx.strokeStyle = `rgba(0,191,255,${0.4 + 0.5 * eStrength})`;
+      ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Animated dots circulating
+    for (let i = 0; i < 6; i++) {
+      const angle = (Math.PI * 2 * i) / 6 + t * 1.5 * dir;
+      const dx = cx + radius * Math.cos(angle);
+      const dy = cy + radius * Math.sin(angle);
+      ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,191,255,${0.5 + 0.5 * eStrength})`; ctx.fill();
+    }
+
+    ctx.font = '14px system-ui';
+    ctx.fillStyle = `rgba(0,191,255,${0.5 + 0.5 * eStrength})`;
+    ctx.fillText('E (induced)', cx + radius - 10, cy - radius + 20);
+
+    // dB/dt indicator
+    const dbdt = Math.cos(t * 1.5);
+    ctx.font = '13px system-ui';
+    ctx.fillStyle = '#aaa';
+    ctx.fillText(`∂B/∂t ${dbdt > 0.1 ? '↑ increasing' : dbdt < -0.1 ? '↓ decreasing' : '≈ 0'}`, 10, H - 15);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Generator canvas ──
+(function() {
+  const ctx = getCtx('generatorCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2 - 10;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // B field arrows (horizontal)
+    ctx.strokeStyle = 'rgba(255,110,199,0.3)';
+    ctx.lineWidth = 1;
+    for (let y = 40; y < 260; y += 30) {
+      ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(330, y); ctx.stroke();
+      // arrow tip
+      ctx.beginPath(); ctx.moveTo(330, y); ctx.lineTo(322, y-4); ctx.moveTo(330, y); ctx.lineTo(322, y+4); ctx.stroke();
+    }
+    ctx.font = '14px system-ui'; ctx.fillStyle = 'rgba(255,110,199,0.6)'; ctx.fillText('B →', 335, 150);
+
+    // Rotating loop
+    const angle = t * 1.2;
+    const loopW = 80;
+    const loopH = 60;
+    const projected = loopW * Math.cos(angle);
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.abs(projected), loopH, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(0,191,255,0.8)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Rotation indicator
+    ctx.beginPath();
+    ctx.arc(cx, cy, loopH + 15, angle, angle + 0.3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1; ctx.stroke();
+
+    // EMF graph below
+    const graphY = 170;
+    const graphH = 50;
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(30, graphY); ctx.lineTo(330, graphY); ctx.stroke();
+
+    ctx.beginPath();
+    for (let x = 30; x < 330; x++) {
+      const phase = (x - 30) / 300 * Math.PI * 4;
+      const emf = graphH * 0.8 * Math.sin(phase);
+      x === 30 ? ctx.moveTo(x, graphY - emf) : ctx.lineTo(x, graphY - emf);
+    }
+    ctx.strokeStyle = 'rgba(0,191,255,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Current position on EMF graph
+    const xPos = 30 + ((t * 1.2 / (Math.PI * 4)) % 1) * 300;
+    const emfVal = graphH * 0.8 * Math.sin(angle);
+    ctx.beginPath(); ctx.arc(xPos, graphY - emfVal, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#00bfff'; ctx.fill();
+
+    ctx.font = '12px system-ui'; ctx.fillStyle = '#aaa';
+    ctx.fillText('EMF = -dΦ/dt', 250, graphY + 25);
+    ctx.fillText('time →', 280, graphY + 12);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Ampere: current produces B ──
+(function() {
+  const ctx = getCtx('ampereCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Wire (vertical, current going up)
+    ctx.beginPath(); ctx.moveTo(cx, H); ctx.lineTo(cx, 0);
+    ctx.strokeStyle = 'rgba(255,215,0,0.6)'; ctx.lineWidth = 4; ctx.stroke();
+
+    // Current arrow
+    const arrowY = cy - 60 + 30 * Math.sin(t);
+    ctx.beginPath();
+    ctx.moveTo(cx, arrowY + 20); ctx.lineTo(cx, arrowY - 20);
+    ctx.strokeStyle = 'rgba(255,215,0,0.9)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, arrowY - 20);
+    ctx.lineTo(cx - 6, arrowY - 12); ctx.moveTo(cx, arrowY - 20); ctx.lineTo(cx + 6, arrowY - 12);
+    ctx.stroke();
+
+    ctx.font = '14px system-ui'; ctx.fillStyle = 'rgba(255,215,0,0.8)';
+    ctx.fillText('I ↑', cx + 10, arrowY);
+
+    // Concentric B field loops
+    const radii = [30, 50, 72, 95];
+    radii.forEach((r, ri) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(0,191,255,${0.15 + 0.1 * (4 - ri)})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Animated dots going around (right-hand rule: counterclockwise when current is toward us)
+      const nDots = 3 + ri;
+      for (let d = 0; d < nDots; d++) {
+        const a = (Math.PI * 2 * d) / nDots + t * (1.5 - ri * 0.2);
+        const dx = cx + r * Math.cos(a);
+        const dy = cy + r * Math.sin(a);
+        ctx.beginPath(); ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,191,255,${0.4 + 0.15 * (4 - ri)})`; ctx.fill();
+
+        // Tiny arrow
+        const ta = a + 0.15;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + 6 * Math.cos(a + Math.PI/2), dy + 6 * Math.sin(a + Math.PI/2));
+        ctx.strokeStyle = `rgba(0,191,255,0.6)`; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    });
+
+    ctx.font = '13px system-ui'; ctx.fillStyle = 'rgba(0,191,255,0.7)';
+    ctx.fillText('B (circulates)', cx + 100, cy - 100);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Capacitor: displacement current ──
+(function() {
+  const ctx = getCtx('capacitorCanvas');
+  if (!ctx) return;
+  const W = 260, H = 220, cx = W/2, cy = H/2 - 10;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    const plateGap = 60;
+    const plateH = 120;
+    const plateX1 = cx - plateGap/2;
+    const plateX2 = cx + plateGap/2;
+    const plateTop = cy - plateH/2;
+
+    // Wires
+    ctx.beginPath();
+    ctx.moveTo(30, cy); ctx.lineTo(plateX1, cy);
+    ctx.moveTo(plateX2, cy); ctx.lineTo(W - 30, cy);
+    ctx.strokeStyle = 'rgba(255,215,0,0.6)'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Plates
+    ctx.fillStyle = 'rgba(180,180,180,0.7)';
+    ctx.fillRect(plateX1 - 4, plateTop, 4, plateH);
+    ctx.fillRect(plateX2, plateTop, 4, plateH);
+
+    // Charge animation
+    const charge = Math.sin(t * 1.5);
+    // + charges on left plate, - on right (when charging)
+    ctx.font = '12px system-ui';
+    for (let i = 0; i < 5; i++) {
+      const yy = plateTop + 15 + i * 23;
+      ctx.fillStyle = `rgba(255,100,100,${Math.max(0, charge * 0.7)})`;
+      ctx.fillText('+', plateX1 - 16, yy);
+      ctx.fillStyle = `rgba(100,150,255,${Math.max(0, charge * 0.7)})`;
+      ctx.fillText('−', plateX2 + 8, yy);
+    }
+
+    // E field between plates
+    const eStrength = Math.abs(charge);
+    for (let i = 0; i < 5; i++) {
+      const yy = plateTop + 15 + i * 23;
+      const dir = charge > 0 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(plateX1 + 6, yy); ctx.lineTo(plateX2 - 6, yy);
+      ctx.strokeStyle = `rgba(0,191,255,${eStrength * 0.5})`; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Arrow
+      const ax = dir > 0 ? plateX2 - 10 : plateX1 + 10;
+      ctx.beginPath();
+      ctx.moveTo(ax + dir * 4, yy);
+      ctx.lineTo(ax - dir * 3, yy - 3);
+      ctx.moveTo(ax + dir * 4, yy);
+      ctx.lineTo(ax - dir * 3, yy + 3);
+      ctx.strokeStyle = `rgba(0,191,255,${eStrength * 0.6})`; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // Label E
+    ctx.font = '13px system-ui'; ctx.fillStyle = `rgba(0,191,255,${0.5 + eStrength * 0.5})`;
+    ctx.fillText('E', cx - 4, plateTop - 5);
+
+    // Displacement current (∂E/∂t)
+    const dEdt = Math.abs(Math.cos(t * 1.5));
+    ctx.font = '13px system-ui'; ctx.fillStyle = `rgba(124,255,124,${0.5 + dEdt * 0.5})`;
+    ctx.fillText(`J_d = ε₀ ∂E/∂t`, cx - 40, cy + plateH/2 + 30);
+
+    // Current flow in wires (animated dots)
+    const current = Math.cos(t * 1.5);
+    for (let i = 0; i < 4; i++) {
+      const progress = ((t * 0.8 + i * 0.25) % 1);
+      if (Math.abs(current) > 0.1) {
+        // Left wire
+        const lx = 30 + (plateX1 - 30) * (current > 0 ? progress : 1 - progress);
+        ctx.beginPath(); ctx.arc(lx, cy, 3, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,215,0,0.7)'; ctx.fill();
+        // Right wire
+        const rx = plateX2 + (W - 30 - plateX2) * (current > 0 ? 1 - progress : progress);
+        ctx.beginPath(); ctx.arc(rx, cy, 3, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,215,0,0.7)'; ctx.fill();
+      }
+    }
+
+    // B field circles around the gap (showing displacement current works)
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(cx, cy, 80, 0, Math.PI*2);
+    ctx.strokeStyle = `rgba(124,255,124,${0.2 + dEdt * 0.3})`; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '12px system-ui'; ctx.fillStyle = `rgba(124,255,124,0.6)`;
+    ctx.fillText('B', cx + 75, cy - 40);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── EM Wave (3D-ish) ──
+(function() {
+  const ctx = getCtx('waveCanvas');
+  if (!ctx) return;
+  const W = 280, H = 240;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = 40, cy = H/2;
+    const len = 300;
+    const amp = 60;
+    const k = 0.04;
+    const omega = 2;
+
+    // Propagation axis
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len + 20, cy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = '12px system-ui'; ctx.fillStyle = '#666'; ctx.fillText('z →', cx + len + 5, cy + 15);
+
+    // E field (vertical oscillation - blue)
+    ctx.beginPath();
+    for (let x = 0; x <= len; x += 2) {
+      const val = amp * Math.sin(k * x - omega * t);
+      const px = cx + x;
+      const py = cy - val;
+      x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(0,191,255,0.8)'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // E field vectors (sample points)
+    for (let x = 0; x <= len; x += 20) {
+      const val = amp * Math.sin(k * x - omega * t);
+      ctx.beginPath();
+      ctx.moveTo(cx + x, cy); ctx.lineTo(cx + x, cy - val);
+      ctx.strokeStyle = 'rgba(0,191,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // B field (horizontal oscillation into/out of screen - pink, shown as depth)
+    ctx.beginPath();
+    for (let x = 0; x <= len; x += 2) {
+      const val = amp * 0.7 * Math.sin(k * x - omega * t);
+      const px = cx + x + val * 0.3;
+      const py = cy + val * 0.2;
+      x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(255,110,199,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+
+    // B field vectors
+    for (let x = 0; x <= len; x += 20) {
+      const val = amp * 0.7 * Math.sin(k * x - omega * t);
+      ctx.beginPath();
+      ctx.moveTo(cx + x, cy);
+      ctx.lineTo(cx + x + val * 0.3, cy + val * 0.2);
+      ctx.strokeStyle = 'rgba(255,110,199,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // Labels
+    ctx.font = 'bold 16px system-ui';
+    ctx.fillStyle = 'rgba(0,191,255,0.9)';
+    ctx.fillText('E', cx + len + 5, cy - amp - 5);
+    ctx.fillStyle = 'rgba(255,110,199,0.9)';
+    ctx.fillText('B', cx + len + 20, cy + amp * 0.5);
+
+    // Speed label
+    ctx.font = '13px system-ui'; ctx.fillStyle = 'rgba(255,215,0,0.7)';
+    ctx.fillText('c = 1/√(μ₀ε₀)', cx + len/2 - 40, 30);
+
+    // Propagation arrow
+    const arrowX = cx + ((t * 40) % len);
+    ctx.beginPath();
+    ctx.moveTo(arrowX, cy + 5); ctx.lineTo(arrowX + 15, cy + 5);
+    ctx.moveTo(arrowX + 15, cy + 5); ctx.lineTo(arrowX + 10, cy + 2);
+    ctx.moveTo(arrowX + 15, cy + 5); ctx.lineTo(arrowX + 10, cy + 8);
+    ctx.strokeStyle = 'rgba(255,215,0,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+
+    t += 0.02;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── Spectrum canvas ──
+(function() {
+  const ctx = getCtx('spectrumCanvas');
+  if (!ctx) return;
+  const W = 800, H = 150;
+  let t = 0;
+
+  const bands = [
+    { name: 'Radio', color: '#ff4444', x0: 0, x1: 0.15 },
+    { name: 'Micro\u00ADwave', color: '#ff8844', x0: 0.15, x1: 0.25 },
+    { name: 'IR', color: '#ffcc00', x0: 0.25, x1: 0.38 },
+    { name: 'Visible', color: null, x0: 0.38, x1: 0.48 },
+    { name: 'UV', color: '#4488ff', x0: 0.48, x1: 0.6 },
+    { name: 'X-ray', color: '#8844ff', x0: 0.6, x1: 0.78 },
+    { name: 'Gamma', color: '#cc44ff', x0: 0.78, x1: 1.0 },
+  ];
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const margin = 40;
+    const barH = 50;
+    const barY = 60;
+
+    bands.forEach(b => {
+      const x0 = margin + b.x0 * (W - 2 * margin);
+      const x1 = margin + b.x1 * (W - 2 * margin);
+      const w = x1 - x0;
+
+      if (b.name === 'Visible') {
+        // Rainbow gradient
+        const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+        grad.addColorStop(0, '#ff0000');
+        grad.addColorStop(0.17, '#ff8800');
+        grad.addColorStop(0.33, '#ffff00');
+        grad.addColorStop(0.5, '#00ff00');
+        grad.addColorStop(0.67, '#0088ff');
+        grad.addColorStop(0.83, '#4400ff');
+        grad.addColorStop(1, '#8800ff');
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = b.color + '44';
+      }
+      ctx.fillRect(x0, barY, w, barH);
+
+      // Border
+      ctx.strokeStyle = b.color || '#fff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x0, barY, w, barH);
+
+      // Label
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = b.color || '#fff';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.name, x0 + w/2, barY + barH + 18);
+      ctx.textAlign = 'left';
+    });
+
+    // Frequency arrow
+    ctx.beginPath();
+    ctx.moveTo(margin, barY - 15); ctx.lineTo(W - margin, barY - 15);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = '12px system-ui'; ctx.fillStyle = '#888';
+    ctx.fillText('← lower frequency', margin, barY - 22);
+    ctx.textAlign = 'right';
+    ctx.fillText('higher frequency →', W - margin, barY - 22);
+    ctx.textAlign = 'left';
+
+    // Wavelength arrow
+    ctx.beginPath();
+    ctx.moveTo(margin, barY + barH + 35); ctx.lineTo(W - margin, barY + barH + 35);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#888';
+    ctx.fillText('← longer wavelength', margin, barY + barH + 50);
+    ctx.textAlign = 'right';
+    ctx.fillText('shorter wavelength →', W - margin, barY + barH + 50);
+    ctx.textAlign = 'left';
+
+    // Animated wave sample for each band
+    bands.forEach((b, bi) => {
+      const x0 = margin + b.x0 * (W - 2 * margin);
+      const x1 = margin + b.x1 * (W - 2 * margin);
+      const midX = (x0 + x1) / 2;
+      const waveW = (x1 - x0) * 0.8;
+      const freq = 1 + bi * 2;
+      ctx.beginPath();
+      for (let x = -waveW/2; x <= waveW/2; x += 1) {
+        const y = barY + barH/2 + 12 * Math.sin(x * freq * 0.1 - t * (2 + bi));
+        x === -waveW/2 ? ctx.moveTo(midX + x, y) : ctx.lineTo(midX + x, y);
+      }
+      ctx.strokeStyle = (b.color || '#ffffff') + '88';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    t += 0.03;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
